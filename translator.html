@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multilingual Translator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #2563eb;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    nav {
+      background: #1e3a8a;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    nav button {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      margin: 5px;
+      padding: 10px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    nav button:hover {
+      background: #1d4ed8;
+    }
+    section {
+      display: none;
+      padding: 20px;
+    }
+    section.active {
+      display: block;
+    }
+    .input-group {
+      margin-bottom: 10px;
+    }
+    .result {
+      margin-top: 15px;
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 0 5px #ccc;
+    }
+    footer {
+      background: #1e3a8a;
+      color: white;
+      text-align: center;
+      padding: 10px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>🌍 Multilingual Translator</header>
+
+  <nav>
+    <button onclick="showSection('home')">Home</button>
+    <button onclick="showSection('quiz')">Quiz</button>
+    <button onclick="showSection('contacts')">Contacts</button>
+    <button onclick="showSection('addword')">Add Word</button>
+  </nav>
+
+  <!-- Translator -->
+  <section id="home" class="active">
+    <h2>Translator</h2>
+    <div class="input-group">
+      <label>From:</label>
+      <select id="fromLang">
+        <option value="tr">Turkish</option>
+        <option value="en">English</option>
+        <option value="kk">Kazakh</option>
+        <option value="ru">Russian</option>
+      </select>
+    </div>
+    <div class="input-group">
+      <label>To:</label>
+      <select id="toLang">
+        <option value="en">English</option>
+        <option value="tr">Turkish</option>
+        <option value="kk">Kazakh</option>
+        <option value="ru">Russian</option>
+      </select>
+    </div>
+    <div class="input-group">
+      <input type="text" id="wordInput" placeholder="Enter a word..." />
+      <button onclick="translateWord()">Translate</button>
+    </div>
+    <div id="result" class="result"></div>
+  </section>
+  <!-- Quiz -->
+  <section id="quiz">
+    <h2>Quiz</h2>
+    <div id="quizBox">
+      <p id="questionText">Press “Start Quiz” to begin!</p>
+      <input type="text" id="quizAnswer" placeholder="Your answer..." style="display:none;">
+      <button id="checkBtn" onclick="checkAnswer()" style="display:none;">Check</button>
+      <button id="nextBtn" onclick="nextQuestion()" style="display:none;">Next</button>
+      <button id="startBtn" onclick="startQuiz()">Start Quiz</button>
+      <div id="quizResult" class="result"></div>
+    </div>
+  </section>
+
+  <!-- Contacts -->
+  <section id="contacts">
+    <h2>Contacts</h2>
+    <div class="menu-item">
+      <b>Full Name:</b> Kauzhan Aisholpan Beksultanqyzy<br>
+      <b>Email:</b> aisholpan1106@gmail.com<br>
+      <b>Phone:</b> +7 701 123 4567
+    </div>
+    <div class="menu-item" style="margin-top:10px;">
+      <b>Full Name:</b> Malika Aldamzharova<br>
+      <b>Email:</b> malikosh06@icloud.com<br>
+      <b>Phone:</b> +7 702 765 4321
+    </div>
+  </section>
+
+  <!-- Add Word -->
+  <section id="addword">
+    <h2>Add New Word</h2>
+    <div class="input-group"><input id="tr" placeholder="Turkish word" /></div>
+    <div class="input-group"><input id="en" placeholder="English word" /></div>
+    <div class="input-group"><input id="kk" placeholder="Kazakh word" /></div>
+    <div class="input-group"><input id="ru" placeholder="Russian word" /></div>
+    <button onclick="addWord()">Add</button>
+    <div id="addResult" class="result"></div>
+  </section>
+
+  <footer>© 2025 Multilingual Translator — Created for Language Learners 🌐</footer>
+
+  <script>
+    // --- WORD DATABASE ---
+    let dictionary = [
+  { tr: "merhaba", en: "hello", kk: "сәлем", ru: "привет" },
+  { tr: "ev", en: "house", kk: "үй", ru: "дом" },
+  { tr: "yemek", en: "food", kk: "ас", ru: "еда" },
+  { tr: "su", en: "water", kk: "су", ru: "вода" },
+  { tr: "okul", en: "school", kk: "мектеп", ru: "школа" },
+  { tr: "anne", en: "mother", kk: "ана", ru: "мать" },
+  { tr: "baba", en: "father", kk: "әке", ru: "отец" },
+  { tr: "çocuk", en: "child", kk: "бала", ru: "ребенок" },
+  { tr: "kitap", en: "book", kk: "кітап", ru: "книга" },
+  { tr: "masa", en: "table", kk: "үстел", ru: "стол" },
+  { tr: "kalem", en: "pen", kk: "қалам", ru: "ручка" },
+  { tr: "defter", en: "notebook", kk: "дәптер", ru: "тетрадь" },
+  { tr: "kapı", en: "door", kk: "есіk", ru: "дверь" },
+  { tr: "pencere", en: "window", kk: "терезе", ru: "окно" },
+  { tr: "araba", en: "car", kk: "көлік", ru: "машина" },
+  { tr: "otobüs", en: "bus", kk: "автобус", ru: "автобус" },
+  { tr: "tren", en: "train", kk: "пойыз", ru: "поезд" },
+  { tr: "uçak", en: "plane", kk: "ұшақ", ru: "самолет" },
+  { tr: "şehir", en: "city", kk: "қала", ru: "город" },
+  { tr: "köy", en: "village", kk: "ауыл", ru: "деревня" },
+  { tr: "yol", en: "road", kk: "жол", ru: "дорога" },
+  { tr: "elma", en: "apple", kk: "алма", ru: "яблоко" },
+  { tr: "muz", en: "banana", kk: "банан", ru: "банан" },
+  { tr: "ekmek", en: "bread", kk: "нан", ru: "хлеб" },
+  { tr: "peynir", en: "cheese", kk: "ірімшік", ru: "сыр" },
+  { tr: "kahve", en: "coffee", kk: "кофе", ru: "кофе" },
+  { tr: "çay", en: "tea", kk: "шай", ru: "чай" },
+  { tr: "süt", en: "milk", kk: "сүт", ru: "молоко" },
+  { tr: "şeker", en: "sugar", kk: "қант", ru: "сахар" },
+  { tr: "tuz", en: "salt", kk: "тұз", ru: "соль" },
+  { tr: "yumurta", en: "egg", kk: "жұмыртқа", ru: "яйцо" },
+  { tr: "balık", en: "fish", kk: "балық", ru: "рыба" },
+  { tr: "et", en: "meat", kk: "ет", ru: "мясо" },
+  { tr: "tavuk", en: "chicken", kk: "тауық", ru: "курица" },
+  { tr: "meyve", en: "fruit", kk: "жеміс", ru: "фрукт" },
+  { tr: "sebze", en: "vegetable", kk: "көкөніс", ru: "овощ" },
+  { tr: "okul", en: "school", kk: "мектеп", ru: "школа" },
+  { tr: "öğrenci", en: "student", kk: "оқушы", ru: "ученик" },
+  { tr: "öğretmen", en: "teacher", kk: "мұғалім", ru: "учитель" },
+  { tr: "ders", en: "lesson", kk: "сабақ", ru: "урок" },
+  { tr: "sınıf", en: "classroom", kk: "сынып", ru: "класс" },
+  { tr: "zaman", en: "time", kk: "уақыт", ru: "время" },
+  { tr: "gün", en: "day", kk: "күн", ru: "день" },
+  { tr: "gece", en: "night", kk: "түн", ru: "ночь" },
+  { tr: "sabah", en: "morning", kk: "таң", ru: "утро" },
+  { tr: "akşam", en: "evening", kk: "кеш", ru: "вечер" },
+  { tr: "hafta", en: "week", kk: "апта", ru: "неделя" },
+  { tr: "ay", en: "month", kk: "ай", ru: "месяц" },
+  { tr: "yıl", en: "year", kk: "жыл", ru: "год" },
+  { tr: "bugün", en: "today", kk: "бүгін", ru: "сегодня" },
+  { tr: "yarın", en: "tomorrow", kk: "ертең", ru: "завтра" },
+  { tr: "dün", en: "yesterday", kk: "кеше", ru: "вчера" },
+  { tr: "göz", en: "eye", kk: "көз", ru: "глаз" },
+  { tr: "el", en: "hand", kk: "қол", ru: "рука" },
+  { tr: "ayak", en: "foot", kk: "аяқ", ru: "нога" },
+  { tr: "baş", en: "head", kk: "бас", ru: "голова" },
+  { tr: "kulak", en: "ear", kk: "құлақ", ru: "ухо" },
+  { tr: "burun", en: "nose", kk: "мұрын", ru: "нос" },
+  { tr: "ağız", en: "mouth", kk: "ауыз", ru: "рот" },
+  { tr: "diş", en: "tooth", kk: "тіс", ru: "зуб" },
+  { tr: "saç", en: "hair", kk: "шаш", ru: "волосы" },
+  { tr: "kalp", en: "heart", kk: "жүрек", ru: "сердце" },
+  { tr: "hava", en: "weather", kk: "ауа райы", ru: "погода" },
+  { tr: "yağmur", en: "rain", kk: "жаңбыр", ru: "дождь" },
+  { tr: "kar", en: "snow", kk: "қар", ru: "снег" },
+  { tr: "güneş", en: "sun", kk: "күн", ru: "солнце" },
+  { tr: "rüzgar", en: "wind", kk: "жел", ru: "ветер" },
+  { tr: "deniz", en: "sea", kk: "теңіз", ru: "море" },
+  { tr: "nehir", en: "river", kk: "өзен", ru: "река" },
+  { tr: "dağ", en: "mountain", kk: "тау", ru: "гора" },
+  { tr: "orman", en: "forest", kk: "орман", ru: "лес" },
+  { tr: "çiçek", en: "flower", kk: "гүл", ru: "цветок" },
+  { tr: "ağaç", en: "tree", kk: "ағаш", ru: "дерево" },
+  { tr: "hayvan", en: "animal", kk: "жануар", ru: "животное" },
+  { tr: "kedi", en: "cat", kk: "мысық", ru: "кошка" },
+  { tr: "köpek", en: "dog", kk: "ит", ru: "собака" },
+  { tr: "kuş", en: "bird", kk: "құс", ru: "птица" },
+  { tr: "bal", en: "honey", kk: "бал", ru: "мед" },
+  { tr: "çiçek", en: "flower", kk: "гүл", ru: "цветок" },
+  { tr: "renk", en: "color", kk: "түс", ru: "цвет" },
+  { tr: "kırmızı", en: "red", kk: "қызыл", ru: "красный" },
+  { tr: "mavi", en: "blue", kk: "көк", ru: "синий" },
+  { tr: "yeşil", en: "green", kk: "жасыл", ru: "зеленый" },
+  { tr: "siyah", en: "black", kk: "қара", ru: "черный" },
+  { tr: "beyaz", en: "white", kk: "ақ", ru: "белый" },
+  { tr: "kahverengi", en: "brown", kk: "қоңыр", ru: "коричневый" },
+  { tr: "sarı", en: "yellow", kk: "сары", ru: "желтый" },
+  { tr: "pembe", en: "pink", kk: "қызғылт", ru: "розовый" },
+  { tr: "mor", en: "purple", kk: "күлгін", ru: "фиолетовый" },
+  { tr: "aç", en: "hungry", kk: "аш", ru: "голодный" },
+  { tr: "mutlu", en: "happy", kk: "қуанышты", ru: "счастливый" },
+  { tr: "üzgün", en: "sad", kk: "қайғылы", ru: "грустный" },
+  { tr: "yorulmuş", en: "tired", kk: "шаршаған", ru: "уставший" },
+  { tr: "hasta", en: "sick", kk: "ауру", ru: "больной" },
+  { tr: "iyi", en: "good", kk: "жақсы", ru: "хорошо" },
+  { tr: "kötü", en: "bad", kk: "жаман", ru: "плохо" },
+  { tr: "büyük", en: "big", kk: "үлкен", ru: "большой" },
+  { tr: "küçük", en: "small", kk: "кішкентай", ru: "маленький" },
+  { tr: "uzun", en: "long", kk: "ұзын", ru: "длинный" },
+  { tr: "kısa", en: "short", kk: "қысқа", ru: "короткий" },
+  { tr: "yeni", en: "new", kk: "жаңа", ru: "новый" },
+  { tr: "eski", en: "old", kk: "ескі", ru: "старый" },
+  { tr: "soğuk", en: "cold", kk: "суық", ru: "холодный" },
+  { tr: "sıcak", en: "hot", kk: "ыстық", ru: "горячий" }
+];
+
+
+    // --- NAVIGATION ---
+    function showSection(id) {
+      document.querySelectorAll("section").forEach(sec => sec.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    // --- TRANSLATOR ---
+    function translateWord() {
+      const word = document.getElementById("wordInput").value.trim().toLowerCase();
+      const from = document.getElementById("fromLang").value;
+      const to = document.getElementById("toLang").value;
+      const resultDiv = document.getElementById("result");
+
+      if (!word) {
+        resultDiv.innerHTML = "⚠️ Please enter a word.";
+        return;
+      }
+
+      const found = dictionary.find(item => item[from] === word);
+      if (found) {
+        resultDiv.innerHTML = `✅ <b>${word}</b> → <b>${found[to]}</b>`;
+      } else {
+        resultDiv.innerHTML = "❌ Word not found in dictionary.";
+      }
+    }
+
+    // --- ADD WORD ---
+    function addWord() {
+      const tr = document.getElementById("tr").value.trim().toLowerCase();
+      const en = document.getElementById("en").value.trim().toLowerCase();
+      const kk = document.getElementById("kk").value.trim().toLowerCase();
+      const ru = document.getElementById("ru").value.trim().toLowerCase();
+      const result = document.getElementById("addResult");
+
+      if (!tr || !en || !kk || !ru) {
+        result.innerHTML = "⚠️ Please fill all language fields.";
+        return;
+      }
+
+      dictionary.push({ tr, en, kk, ru });
+      result.innerHTML = "✅ Word successfully added!";
+      document.getElementById("tr").value = "";
+      document.getElementById("en").value = "";
+      document.getElementById("kk").value = "";
+      document.getElementById("ru").value = "";
+    }
+
+    // --- QUIZ SYSTEM ---
+    let score = 0;
+    let currentQuestion = {};
+    let usedQuestions = [];
+
+    function startQuiz() {
+      score = 0;
+      usedQuestions = [];
+      document.getElementById("quizResult").innerHTML = "";
+      document.getElementById("quizAnswer").style.display = "inline-block";
+      document.getElementById("checkBtn").style.display = "inline-block";
+      document.getElementById("nextBtn").style.display = "none";
+      document.getElementById("startBtn").style.display = "none";
+      nextQuestion();
+    }
+
+    function nextQuestion() {
+      if (usedQuestions.length === dictionary.length) {
+        document.getElementById("questionText").innerHTML = `🏁 Quiz finished! Your score: <b>${score}</b> / ${dictionary.length}`;
+        document.getElementById("quizAnswer").style.display = "none";
+        document.getElementById("checkBtn").style.display = "none";
+        document.getElementById("nextBtn").style.display = "none";
+        document.getElementById("startBtn").style.display = "inline-block";
+        return;
+      }
+
+      let randomIndex;
+      do {
+        randomIndex = Math.floor(Math.random() * dictionary.length);
+      } while (usedQuestions.includes(randomIndex));
+      usedQuestions.push(randomIndex);
+
+      currentQuestion = dictionary[randomIndex];
+      document.getElementById("questionText").innerHTML = `Translate this word into English: <b>${currentQuestion.tr}</b>`;
+      document.getElementById("quizAnswer").value = "";
+      document.getElementById("quizResult").innerHTML = "";
+      document.getElementById("nextBtn").style.display = "none";
+      document.getElementById("checkBtn").style.display = "inline-block";
+    }
+
+    function checkAnswer() {
+      const answer = document.getElementById("quizAnswer").value.trim().toLowerCase();
+      const correct = currentQuestion.en.toLowerCase();
+
+      if (!answer) {
+        document.getElementById("quizResult").innerHTML = "⚠️ Please enter your answer!";
+        return;
+      }
+
+      if (answer === correct) {
+        score++;
+        document.getElementById("quizResult").innerHTML = `✅ Correct! The answer is <b>${correct}</b>.`;
+      } else {
+        document.getElementById("quizResult").innerHTML = `❌ Wrong! Correct answer: <b>${correct}</b>.`;
+      }
+
+      document.getElementById("checkBtn").style.display = "none";
+      document.getElementById("nextBtn").style.display = "inline-block";
+    }
+  </script>
+</body>
+</html>
